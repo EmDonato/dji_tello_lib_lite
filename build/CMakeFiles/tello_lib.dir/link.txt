@@ -1,0 +1,2 @@
+/usr/bin/ar qc libtello_lib.a CMakeFiles/tello_lib.dir/src/telloComunication.cpp.o CMakeFiles/tello_lib.dir/src/telloInterface.cpp.o
+/usr/bin/ranlib libtello_lib.a

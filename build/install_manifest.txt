@@ -1,0 +1,4 @@
+/home/genesis/Desktop/dji_tello_lib_lite/install/bin/tello_test
+/home/genesis/Desktop/dji_tello_lib_lite/install/lib/libtello_lib.a
+/home/genesis/Desktop/dji_tello_lib_lite/install/include/telloInterface.hpp
+/home/genesis/Desktop/dji_tello_lib_lite/install/include/telloComunication.hpp

@@ -1,0 +1,8 @@
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/tello_lib.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/tello_test.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/edit_cache.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/rebuild_cache.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/list_install_components.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/install.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/install/local.dir
+/home/genesis/Desktop/dji_tello_lib_lite/build/CMakeFiles/install/strip.dir
