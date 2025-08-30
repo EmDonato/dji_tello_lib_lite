@@ -90,13 +90,11 @@ int main(){
   if (ifc.begin(/*video_stream=*/false) != 0) return 1;
   if (ifc.connect() != 0) return 1;       // send "command"
 
-  // Optional: start the viewer thread (decoupled from streamon/off)
-  // ifc.start_video_view();
-
   // Arm SDK and takeoff
+  ifc.setAck(false);
   ifc.takeoff();
   ifc.waitAck();
-  std::this_thread::sleep_for(std::chrono::seconds(3));
+  std::this_thread::sleep_for(std::chrono::seconds(8));
 
   // Move using distance commands (meters)
   ifc.forward(0.8f); ifc.waitAck();
@@ -104,6 +102,7 @@ int main(){
   ifc.turn_cw(90);   ifc.waitAck();
 
   // Land
+  ifc.setAck(false);
   ifc.land();
   ifc.waitAck();
   std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -161,12 +160,11 @@ g++ fastTest.cpp telloComunication.cpp telloInterface.cpp \
 
 ### ACK handling
 
-* `void waitAck()`: busy‑wait on `flagAck` set by `ack_loop()` when a response comes back (e.g., `ok\n` or `error\n`).
+* `void waitAck()`: busy‑wait on `flagAck` set by `ack_loop()` when a response comes back (e.g., `ok\n` or `error message\n`).
 
 ### Video
 
 * `int video_on() / video_off()` — **only** send SDK `streamon/streamoff` (do not manage threads)
-* `int start_video_view() / void stop_video_view()` — start/stop **viewer thread** (OpenCV) independently of stream status
 * `void video_loop()` — viewer loop: tries `udp://0.0.0.0:11111` via FFmpeg; shows `Tello Video` window; updates `last_frame_` under mutex
 * `int switchCamera()` — toggle `downvision 1/0` (requires stream active)
 
@@ -203,7 +201,6 @@ g++ fastTest.cpp telloComunication.cpp telloInterface.cpp \
 Troubleshooting:
 
 * If you see `[parse] fields=<number>` less than 16, print the raw line to check the format
-* Some firmware variants may slightly change order or formatting; the current parser matches the standard SDK 3.0 string
 
 ---
 
@@ -212,16 +209,6 @@ Troubleshooting:
 * The viewer uses: `cv::VideoCapture("udp://0.0.0.0:11111", cv::CAP_FFMPEG)`
 * Requires **OpenCV built with FFmpeg**; otherwise `cap.isOpened()` will fail
 * If you get `bind failed: Address already in use`, stop any other process grabbing `11111` (e.g., another viewer)
-
-Common flows:
-
-```cpp
-ifc.video_on();           // Tello starts streaming
-ifc.start_video_view();   // start the independent viewer thread
-...
-ifc.stop_video_view();    // stop just the viewer
-ifc.video_off();          // stop Tello stream
-```
 
 Use `get_last_frame()` to fetch a deep copy for ROS2 publishing.
 
@@ -238,14 +225,13 @@ for (int i=0; i<20; ++i) {
 }
 ```
 
-> SDK expects integers `[-100..100]`. Distance commands expect **integers in cm**; the library converts meters to cm internally.
+> SDK expects integers `[-100..100]`. 
 
 ---
 
 ## 🐛 Troubleshooting
 
 * **`[ACK]: error Not joystick`**: you likely sent a distance command with a float string (e.g., `"up 0.5"`). Use meters API; the lib converts to integer cm (e.g., `up(0.5f)` → `up 50`).
-* **Video window hangs on exit**: stop viewer (`stop_video_view()`), then `close()`. If `recv()` is blocking somewhere, consider timeouts on sockets (not included by default).
 * **No log file**: parser must succeed; if not, `log()` is never called. Print the raw telemetry line to verify.
 
 ---
@@ -270,24 +256,13 @@ for (int i=0; i<20; ++i) {
 
 ## 📜 License
 
-MIT (or your preferred license). Add a `LICENSE` file at repo root.
+MIT  
 
 ---
 
-## 🤝 Contributing
-
-1. Fork → feature branch → PR
-2. Follow code style, keep functions small and well‑commented
-3. Add minimal repro in `fastTest.cpp` when fixing bugs
-
----
 
 ## 🗺️ Roadmap / Ideas
 
-* Optional **non‑blocking sockets** with `select/poll` and recv timeouts
-* **Frame rate** and **bitrate** controls (where supported)
-* **Configurable logging** (path, rotation, CSV/JSON output)
-* **Unit tests** for parser and command formatting
 * ROS2 package wrapping this lib with publishers/services/actions
 
 ---
